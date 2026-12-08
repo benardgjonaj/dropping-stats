@@ -35,9 +35,37 @@ h1{letter-spacing:-.2px} .card h2{color:var(--text)}
 #chart{width:100%;height:260px;display:block}
 #tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .empty{color:var(--muted);padding:20px 0}
-</style></head><body><main>
-<h1>Dropping Odds · Statistika</h1>
-<div class="sub">1 njësi në çdo njoftim · krijuar më 08-12-2026 15:45 (ora e Tiranës)</div>
+/* --- pamja --- */
+.hero{background:linear-gradient(135deg,#0f2542 0%,#1b4a8a 60%,#2a6fc4 100%);color:#fff;padding:28px 0 64px}
+.hero .in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.hero h1{font-size:26px;margin:0;color:#fff;letter-spacing:-.4px}
+.hero .sub{color:rgba(255,255,255,.75);margin:4px 0 0}
+.stamp{font-size:12px;color:rgba(255,255,255,.85);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.stamp b{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:6px}
+main{margin-top:-44px;padding-top:0}
+.tile,.card{border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(15,37,66,.06)}
+.tile{padding:16px} .tile .v{font-size:28px;line-height:1.2;margin:2px 0}
+.tile .k{text-transform:uppercase;letter-spacing:.5px;font-size:11px;font-weight:600}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+select,input{border-radius:8px;padding:7px 10px} select:focus,input:focus{outline:2px solid var(--series);outline-offset:1px}
+.card{padding:16px 18px} .card h2{font-size:15px;margin-bottom:12px}
+th{text-transform:uppercase;letter-spacing:.4px;font-size:11px;cursor:default;border-bottom:2px solid var(--line)}
+td{padding:8px 8px} tbody tr:nth-child(even){background:var(--zebra)} tbody tr:hover{background:var(--hover)}
+tbody tr:last-child td{border-bottom:none}
+:root{--zebra:#fafbfc} @media (prefers-color-scheme:dark){:root{--zebra:#1d1d1d}}
+.bar{display:inline-block;width:40px;height:6px;border-radius:3px;background:var(--bad-bg);vertical-align:middle;margin-right:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--good);border-radius:3px}
+.grid th,.grid td{padding-left:6px;padding-right:6px}
+#list tr.w td:first-child{box-shadow:inset 3px 0 0 var(--good)} #list tr.l td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+#list td.m{font-weight:600} #list .lg{color:var(--muted)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
+@media (max-width:700px){.hm{display:none} .bar{display:none} .hero{padding:20px 0 58px} .hero h1{font-size:21px} .tile .v{font-size:22px}
+  .tiles{grid-template-columns:repeat(2,1fr)} .grid{grid-template-columns:1fr} th,td{padding:7px 6px;font-size:13px} .card{padding:12px}}
+</style></head><body>
+<div class="hero"><div class="in"><div><h1>📉 Dropping Odds · Statistika</h1>
+<div class="sub">1 njësi në çdo njoftim, me kuotën e njoftimit</div></div>
+<div class="stamp"><b></b>përditësuar më 08-12-2026 15:47</div></div></div>
+<main>
 
 <div class="filters">
   <label>Sporti<select id="fSport"></select></label>
@@ -57,16 +85,20 @@ h1{letter-spacing:-.2px} .card h2{color:var(--text)}
 
 <div class="card"><h2 id="listTitle">Të gjitha ndeshjet</h2>
   <table id="list"><thead><tr>
-    <th class="l">Fillimi</th><th class="l">Sporti</th><th class="l">Liga</th><th class="l">Ndeshja</th><th class="l">Basti</th>
-    <th>Kuota</th><th>Rënia</th><th>Crown</th><th>Para fillimit</th><th>Rezultati</th><th class="l">Përfundimi</th><th>Fitimi</th>
+    <th class="l">Fillimi</th><th class="l"></th><th class="l hm">Liga</th><th class="l">Ndeshja</th><th class="l">Basti</th>
+    <th>Kuota</th><th class="hm">Rënia</th><th class="hm">Crown</th><th class="hm">Para fillimit</th><th>Rezultati</th><th class="l">Përfundimi</th><th>Fitimi</th>
   </tr></thead><tbody></tbody></table></div>
+<div class="foot">Rezultatet shtohen vetë pasi mbaron ndeshja · oraret janë në orën e Tiranës</div>
 <div id="tip"></div>
 </main>
 <script>
-const DATA = [{"sent_at": "2026-12-08T14:05:59+00:00", "start_utc": "2026-12-08T15:00:00+00:00", "sport": "football", "league": "UEFA - Youth League U19", "home": "Bayern Munich", "away": "Slavia Prague", "market": "ML", "hdp": 0.0, "side": "away", "price": 2.94, "before": 4.349112426035504, "drop_pct": 32.4, "opening": 3.86, "mins_to_start": 54.01125538746516, "ref_book": "Crown", "ref_price": 3.2, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:00:57+00:00", "start_utc": "2026-12-08T15:30:00+00:00", "sport": "basketball", "league": "Israel - National League", "home": "Maccabi Petah Tikva", "away": "Maccabi Kiryat Gat", "market": "ML", "hdp": 0.0, "side": "home", "price": 1.502, "before": 1.8052884615384617, "drop_pct": 16.8, "opening": 1.806, "mins_to_start": 89.04706233739853, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:23:06+00:00", "start_utc": "2026-12-08T15:30:00+00:00", "sport": "football", "league": "Romania - Liga 2", "home": "Gloria Bistrita", "away": "Politehnica Timisoara", "market": "ML", "hdp": 0.0, "side": "away", "price": 1.8, "before": 2.140309155766944, "drop_pct": 15.9, "opening": 2.29, "mins_to_start": 66.89979344209036, "ref_book": "Crown", "ref_price": 1.75, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:24:06+00:00", "start_utc": "2026-12-08T15:30:00+00:00", "sport": "football", "league": "Romania - Liga 2", "home": "Gloria Bistrita", "away": "Politehnica Timisoara", "market": "Spread", "hdp": 0.25, "side": "away", "price": 1.549, "before": 1.8550898203592814, "drop_pct": 16.5, "opening": 1.98, "mins_to_start": 65.89075129032135, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:05:59+00:00", "start_utc": "2026-12-08T16:00:00+00:00", "sport": "tennis", "league": "ITF Men Punta Cana - R1", "home": "Aleksander Chayka", "away": "Tyler Zink", "market": "ML", "hdp": 0.0, "side": "home", "price": 4.38, "before": 6.033057851239669, "drop_pct": 27.4, "opening": 6.31, "mins_to_start": 114.00765075286229, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:15:02+00:00", "start_utc": "2026-12-08T17:00:00+00:00", "sport": "football", "league": "Spain - Tercera Division", "home": "Portuense", "away": "Sevilla C", "market": "Totals", "hdp": 2.5, "side": "over", "price": 1.51, "before": 2.010652463382157, "drop_pct": 24.9, "opening": 1.869, "mins_to_start": 164.95672140518823, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:00:57+00:00", "start_utc": "2026-12-08T18:00:00+00:00", "sport": "football", "league": "Denmark - Elitedivisionen Women", "home": "Kolding", "away": "Midtjylland", "market": "Spread", "hdp": 0.75, "side": "home", "price": 1.666, "before": 1.980975029726516, "drop_pct": 15.9, "opening": 1.961, "mins_to_start": 239.04348156054814, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}];
+const DATA = [{"sent_at": "2026-12-08T14:05:59+00:00", "start_utc": "2026-12-08T15:00:00+00:00", "sport": "football", "league": "UEFA - Youth League U19", "home": "Bayern Munich", "away": "Slavia Prague", "market": "ML", "hdp": 0.0, "side": "away", "price": 2.94, "before": 4.349112426035504, "drop_pct": 32.4, "opening": 3.86, "mins_to_start": 54.01125538746516, "ref_book": "Crown", "ref_price": 3.2, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:00:57+00:00", "start_utc": "2026-12-08T15:30:00+00:00", "sport": "basketball", "league": "Israel - National League", "home": "Maccabi Petah Tikva", "away": "Maccabi Kiryat Gat", "market": "ML", "hdp": 0.0, "side": "home", "price": 1.502, "before": 1.8052884615384617, "drop_pct": 16.8, "opening": 1.806, "mins_to_start": 89.04706233739853, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:23:06+00:00", "start_utc": "2026-12-08T15:30:00+00:00", "sport": "football", "league": "Romania - Liga 2", "home": "Gloria Bistrita", "away": "Politehnica Timisoara", "market": "ML", "hdp": 0.0, "side": "away", "price": 1.8, "before": 2.140309155766944, "drop_pct": 15.9, "opening": 2.29, "mins_to_start": 66.89979344209036, "ref_book": "Crown", "ref_price": 1.75, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:24:06+00:00", "start_utc": "2026-12-08T15:30:00+00:00", "sport": "football", "league": "Romania - Liga 2", "home": "Gloria Bistrita", "away": "Politehnica Timisoara", "market": "Spread", "hdp": 0.25, "side": "away", "price": 1.549, "before": 1.8550898203592814, "drop_pct": 16.5, "opening": 1.98, "mins_to_start": 65.89075129032135, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:05:59+00:00", "start_utc": "2026-12-08T16:00:00+00:00", "sport": "tennis", "league": "ITF Men Punta Cana - R1", "home": "Aleksander Chayka", "away": "Tyler Zink", "market": "ML", "hdp": 0.0, "side": "home", "price": 4.38, "before": 6.033057851239669, "drop_pct": 27.4, "opening": 6.31, "mins_to_start": 114.00765075286229, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:45:49+00:00", "start_utc": "2026-12-08T16:00:00+00:00", "sport": "football", "league": "AFC - Champions League 2", "home": "Al-Shorta", "away": "East Bengal", "market": "Spread", "hdp": -0.75, "side": "home", "price": 1.456, "before": 1.7691373025516404, "drop_pct": 17.7, "opening": 1.943, "mins_to_start": 74.17357604106267, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:15:02+00:00", "start_utc": "2026-12-08T17:00:00+00:00", "sport": "football", "league": "Spain - Tercera Division", "home": "Portuense", "away": "Sevilla C", "market": "Totals", "hdp": 2.5, "side": "over", "price": 1.51, "before": 2.010652463382157, "drop_pct": 24.9, "opening": 1.869, "mins_to_start": 164.95672140518823, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}, {"sent_at": "2026-12-08T14:00:57+00:00", "start_utc": "2026-12-08T18:00:00+00:00", "sport": "football", "league": "Denmark - Elitedivisionen Women", "home": "Kolding", "away": "Midtjylland", "market": "Spread", "hdp": 0.75, "side": "home", "price": 1.666, "before": 1.980975029726516, "drop_pct": 15.9, "opening": 1.961, "mins_to_start": 239.04348156054814, "ref_book": null, "ref_price": null, "status": "pending", "score_home": null, "score_away": null, "outcome": null, "profit": null, "profit_ref": null}];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const f2 = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2);
+const ICON = {football:"⚽", basketball:"🏀", tennis:"🎾", "ice-hockey":"🏒", volleyball:"🏐", baseball:"⚾", handball:"🤾"};
+const SPORT = {football:"Futboll", basketball:"Basketboll", tennis:"Tenis", "ice-hockey":"Hokej", volleyball:"Volejboll"};
+const sportName = k => (ICON[k] || "🏅") + " " + (SPORT[k] || k);
 const cls = x => x > 0.0001 ? "pos" : x < -0.0001 ? "neg" : "";
 const pct = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(1) + "%";
 const OUT = {"won":"Fitoi","half won":"Gjysmë fitore","push":"U kthye","half lost":"Gjysmë humbje","lost":"Humbi","void":"E anuluar","no result":"Pa rezultat","not graded":"E pallogaritur"};
@@ -98,7 +130,7 @@ function agg(rows, basis){
   return {n: s.length, won, lost, push: s.length - won - lost, p, roi: s.length ? p / s.length * 100 : 0, wr: s.length ? won / s.length * 100 : 0, avg};
 }
 const BUCKETS = {
-  "Sipas sportit": r => r.sport,
+  "Sipas sportit": r => sportName(r.sport),
   "Sipas tregut": r => MK[r.market] || r.market,
   "Sipas madhësisë së rënies": r => r.drop_pct < 20 ? "1 · 15–20%" : r.drop_pct < 30 ? "2 · 20–30%" : r.drop_pct < 40 ? "3 · 30–40%" : "4 · mbi 40%",
   "Sipas kohës deri në fillim": r => r.mins_to_start < 60 ? "1 · nën 1 orë" : r.mins_to_start < 180 ? "2 · 1–3 orë" : r.mins_to_start < 720 ? "3 · 3–12 orë" : "4 · mbi 12 orë",
@@ -111,8 +143,8 @@ function groupTable(title, rows, basis, fn){
   let items = Object.entries(g).map(([k, v]) => [k, agg(v, basis)]).filter(x => x[1].n);
   const ordered = /^\d · /.test(items[0]?.[0] || "");
   items.sort(ordered ? (a, b) => a[0].localeCompare(b[0]) : (a, b) => b[1].n - a[1].n || b[1].p - a[1].p);
-  const body = items.map(([k, a]) => `<tr><td>${esc(k.replace(/^\d · /, ""))}</td><td>${a.n}</td><td class="${a.won ? "pos" : ""}">${a.won}</td><td class="${a.lost ? "neg" : ""}">${a.lost}</td><td>${a.wr.toFixed(0)}%</td><td>${a.avg.toFixed(2)}</td><td class="${cls(a.p)}">${f2(a.p)}</td><td class="${cls(a.roi)}">${pct(a.roi)}</td></tr>`).join("");
-  return `<div class="card"><h2>${title}</h2>` + (items.length ? `<table><thead><tr><th>Grupi</th><th>Baste</th><th>Fituar</th><th>Humbur</th><th>Fitore %</th><th>Kuota mes.</th><th>Fitimi (nj.)</th><th>ROI</th></tr></thead><tbody>${body}</tbody></table>` : `<div class="empty">Ende asnjë bast i mbyllur.</div>`) + `</div>`;
+  const body = items.map(([k, a]) => `<tr><td>${esc(k.replace(/^\d · /, ""))}</td><td>${a.n}</td><td class="${a.won ? "pos" : ""}">${a.won}</td><td class="${a.lost ? "neg" : ""}">${a.lost}</td><td><span class="bar"><i style="width:${a.wr.toFixed(0)}%"></i></span>${a.wr.toFixed(0)}%</td><td class="hm">${a.avg.toFixed(2)}</td><td class="${cls(a.p)}">${f2(a.p)}</td><td class="${cls(a.roi)}">${pct(a.roi)}</td></tr>`).join("");
+  return `<div class="card"><h2>${title}</h2>` + (items.length ? `<table><thead><tr><th>Grupi</th><th>Baste</th><th>Fituar</th><th>Humbur</th><th>Fitore</th><th class="hm">Kuota</th><th>Fitimi</th><th>ROI</th></tr></thead><tbody>${body}</tbody></table>` : `<div class="empty">Ende asnjë bast i mbyllur.</div>`) + `</div>`;
 }
 function chart(rows, basis){
   const svg = $("chart"), W = svg.clientWidth || 900, H = 260, L = 44, R = 60, T = 12, B = 26;
@@ -127,7 +159,7 @@ function chart(rows, basis){
     g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${Math.abs(v) < 1e-9 ? 'stroke-width="1.5"' : ""}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
   const last = pts[pts.length - 1];
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.innerHTML = g + `<polyline fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" points="${pts.map(p => x(p.i) + "," + y(p.v)).join(" ")}"/>
+  svg.innerHTML = g + `<polygon fill="var(--series)" opacity=".10" points="${x(0)},${y(0)} ${pts.map(p => x(p.i) + "," + y(p.v)).join(" ")} ${x(last.i)},${y(0)}"/><polyline fill="none" stroke="var(--series)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => x(p.i) + "," + y(p.v)).join(" ")}"/>
     <circle cx="${x(last.i)}" cy="${y(last.v)}" r="4" fill="var(--series)" stroke="var(--surface)" stroke-width="2"/>
     <text x="${x(last.i)+8}" y="${y(last.v)+4}" font-size="12" font-weight="600" fill="var(--${last.v > 0 ? "good" : last.v < 0 ? "bad" : "text"})">${f2(last.v)}</text>
     <text x="${L}" y="${H-6}" font-size="11" fill="var(--muted)">basti 1</text><text x="${W-R}" y="${H-6}" font-size="11" text-anchor="end" fill="var(--muted)">basti ${s.length}</text>
@@ -158,9 +190,9 @@ function render(){
   $("listTitle").textContent = `Të gjitha ndeshjet (${rows.length})`;
   $("list").tBodies[0].innerHTML = rows.slice().reverse().map(r => {
     const pr = r[basis], sc = r.score_home != null ? `${r.score_home}–${r.score_away}` : "";
-    return `<tr><td>${fmtDate(r.start_utc)}</td><td class="l">${esc(r.sport)}</td><td class="l">${esc(r.league)}</td><td class="l">${esc(r.home)} – ${esc(r.away)}</td><td class="l">${esc(betLabel(r))}</td>
-      <td>${r.price.toFixed(2)}</td><td>${r.drop_pct.toFixed(1)}%</td><td>${r.ref_price ? r.ref_price.toFixed(2) : '<span class="muted">—</span>'}</td>
-      <td>${r.mins_to_start >= 60 ? (r.mins_to_start / 60).toFixed(1) + " orë" : Math.round(r.mins_to_start) + " min"}</td>
+    return `<tr class="${PILL[r.outcome] || ""}"><td>${fmtDate(r.start_utc)}</td><td class="l" title="${esc(SPORT[r.sport] || r.sport)}">${ICON[r.sport] || "🏅"}</td><td class="l hm lg">${esc(r.league)}</td><td class="l m">${esc(r.home)} – ${esc(r.away)}</td><td class="l">${esc(betLabel(r))}</td>
+      <td>${r.price.toFixed(2)}</td><td class="hm">${r.drop_pct.toFixed(1)}%</td><td class="hm">${r.ref_price ? r.ref_price.toFixed(2) : '<span class="muted">—</span>'}</td>
+      <td class="hm">${r.mins_to_start >= 60 ? (r.mins_to_start / 60).toFixed(1) + " orë" : Math.round(r.mins_to_start) + " min"}</td>
       <td>${sc}</td><td class="l">${pill(r)}</td><td class="${pr != null ? cls(pr) : ""}">${pr != null && r.status === "settled" ? f2(pr) : ""}</td></tr>`;
   }).join("") || `<tr><td colspan="12" class="empty">Ende asnjë njoftim i ruajtur. Rreshtat shtohen vetë sa herë bot-i dërgon një njoftim.</td></tr>`;
 }
