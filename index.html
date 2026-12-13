@@ -56,6 +56,8 @@ main{margin-top:-44px;padding-top:0}
 select,input{border-radius:8px;padding:7px 10px} select:focus,input:focus{outline:2px solid var(--series);outline-offset:1px}
 .card{padding:16px 18px} .card h2{font-size:15px;margin-bottom:12px}
 th{text-transform:uppercase;letter-spacing:.4px;font-size:11px;cursor:default;border-bottom:2px solid var(--line)}
+th.srt{cursor:pointer;user-select:none;white-space:nowrap} th.srt:hover{color:var(--text)}
+th .ar{font-size:9px;margin-left:4px;opacity:.4} th.srt.on{color:var(--text)} th.srt.on .ar{opacity:1;color:var(--series)}
 td{padding:8px 8px} tbody tr:nth-child(even){background:var(--zebra)} tbody tr:hover{background:var(--hover)}
 tbody tr:last-child td{border-bottom:none}
 :root{--zebra:#fafbfc} @media (prefers-color-scheme:dark){:root{--zebra:#1d1d1d}}
@@ -70,7 +72,7 @@ tbody tr:last-child td{border-bottom:none}
 </style></head><body>
 <div class="hero"><div class="in"><div><h1 id="title">📉 Statistika</h1>
 <div class="sub" id="subtitle"></div></div>
-<div class="stamp"><b></b>përditësuar më 13-12-2026 22:52</div></div></div>
+<div class="stamp"><b></b>përditësuar më 13-12-2026 23:03</div></div></div>
 <main>
 
 <div class="filters">
@@ -92,10 +94,7 @@ tbody tr:last-child td{border-bottom:none}
 <div id="leagues" style="margin-top:16px"></div>
 
 <div class="card"><h2 id="listTitle">Të gjitha ndeshjet</h2>
-  <table id="list"><thead><tr>
-    <th class="l">Fillimi</th><th class="l"></th><th class="l hm">Liga</th><th class="l">Ndeshja</th><th class="l">Basti</th>
-    <th>Kuota</th><th class="hm" id="thDrop">Rënia</th><th class="hm">1xbet</th><th class="hm" title="Sa kohë para fillimit të ndeshjes erdhi njoftimi">Njoftimi erdhi</th><th>Rezultati</th><th class="l">Përfundimi</th><th>Fitimi</th>
-  </tr></thead><tbody></tbody></table>
+  <table id="list"><thead><tr></tr></thead><tbody></tbody></table>
   <div class="pager" id="pager"></div></div>
 <div class="foot">Rezultatet shtohen vetë pasi mbaron ndeshja · oraret janë në orën e Tiranës</div>
 <div id="tip"></div>
@@ -151,8 +150,6 @@ function fillOptions(){
   const bb = c === "bbvalues";
   $("lBook").hidden = !bb;
   $("fBook").innerHTML = '<option value="">Të gjitha</option>' + [...new Set(rows.map(r => r.bookmaker).filter(Boolean))].sort().map(v => `<option>${esc(v)}</option>`).join("");
-  $("thDrop").textContent = bb ? "Mbi tregun" : "Rënia";
-  $("thDrop").title = bb ? "Sa % më e lartë ishte kuota e sinjalit se Betfair-i (ose 1xbet kur Betfair-i s'e kishte)" : "";
   $("title").textContent = "📉 " + CHAN[c][0] + " · Statistika"; $("subtitle").textContent = CHAN[c][1];
   document.title = CHAN[c][0] + " · Statistika";
 }
@@ -191,14 +188,39 @@ const BUCKETS_BB = {
   "Sipas ligës": BUCKETS_DROP["Sipas ligës"]
 };
 const buckets = () => $("fChan").value === "bbvalues" ? BUCKETS_BB : BUCKETS_DROP;
+// --- renditja sipas kolonës: klik te titulli i kolonës (1: zbritëse, 2: rritëse, 3: si në fillim) ---
+const SORTS = {};   // tabela -> {c: nr. i kolonës, d: 1 rritëse | -1 zbritëse}
+// cols: [emri, klasa, përshkrimi, 1 = tekst (klikimi i parë A→Z)]
+function sortHead(t, cols){
+  const s = SORTS[t];
+  return cols.map(([lab, cl, ti, txt], i) => { const on = s && s.c === i;
+    return `<th class="${cl || ""} srt${on ? " on" : ""}" data-t="${esc(t)}" data-c="${i}" data-a="${txt ? 1 : ""}"${ti ? ` title="${esc(ti)}"` : ""}>${lab}<span class="ar">${on ? (s.d > 0 ? "▲" : "▼") : "⇅"}</span></th>`; }).join("");
+}
+function applySort(t, items, keys){
+  const s = SORTS[t]; if (!s) return items;
+  const f = keys[s.c];
+  // bosh (pa vlerë) gjithmonë në fund
+  return items.slice().sort((a, b) => { const x = f(a), y = f(b);
+    if (x == null || y == null) return (x == null) - (y == null);
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * s.d; });
+}
+document.addEventListener("click", e => {
+  const th = e.target.closest("th.srt"); if (!th) return;
+  const t = th.dataset.t, c = +th.dataset.c, s = SORTS[t], first = th.dataset.a ? 1 : -1;
+  if (!s || s.c !== c) SORTS[t] = {c, d: first}; else if (s.d === first) s.d = -first; else delete SORTS[t];
+  if (t === "list") page = 1;
+  render();
+});
 function groupTable(title, rows, basis, fn){
   const g = {};
   rows.forEach(r => (g[fn(r)] ||= []).push(r));
   let items = Object.entries(g).map(([k, v]) => [k, agg(v, basis)]).filter(x => x[1].n);
   const ordered = /^\d · /.test(items[0]?.[0] || "");
   items.sort(ordered ? (a, b) => a[0].localeCompare(b[0]) : (a, b) => b[1].n - a[1].n || b[1].p - a[1].p);
+  items = applySort(title, items, [x => x[0], x => x[1].n, x => x[1].won, x => x[1].lost, x => x[1].wr, x => x[1].avg, x => x[1].p, x => x[1].roi]);
+  const head = sortHead(title, [["Grupi", "", "", 1], ["Baste"], ["Fituar"], ["Humbur"], ["Fitore"], ["Kuota", "hm"], ["Fitimi"], ["ROI"]]);
   const body = items.map(([k, a]) => `<tr><td>${esc(k.replace(/^\d · /, ""))}</td><td>${a.n}</td><td class="${a.won ? "pos" : ""}">${a.won}</td><td class="${a.lost ? "neg" : ""}">${a.lost}</td><td><span class="bar"><i style="width:${a.wr.toFixed(0)}%"></i></span>${a.wr.toFixed(0)}%</td><td class="hm">${a.avg.toFixed(2)}</td><td class="${cls(a.p)}">${f2(a.p)}</td><td class="${cls(a.roi)}">${pct(a.roi)}</td></tr>`).join("");
-  return `<div class="card"><h2>${title}</h2>` + (items.length ? `<table><thead><tr><th>Grupi</th><th>Baste</th><th>Fituar</th><th>Humbur</th><th>Fitore</th><th class="hm">Kuota</th><th>Fitimi</th><th>ROI</th></tr></thead><tbody>${body}</tbody></table>` : `<div class="empty">Ende asnjë bast i mbyllur.</div>`) + `</div>`;
+  return `<div class="card"><h2>${title}</h2>` + (items.length ? `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>` : `<div class="empty">Ende asnjë bast i mbyllur.</div>`) + `</div>`;
 }
 function chart(rows, basis){
   const svg = $("chart"), W = svg.clientWidth || 900, H = 260, L = 44, R = 60, T = 12, B = 26;
@@ -254,7 +276,15 @@ function render(){
   nums.forEach((n, i) => { if (i && n - nums[i - 1] > 1) btn += "<span>…</span>"; btn += `<button data-p="${n}" class="${n === page ? "on" : ""}">${n}</button>`; });
   btn += `<button data-p="${page + 1}" ${page === pages ? "disabled" : ""}>Pas ›</button><span>faqja ${page} nga ${pages}</span>`;
   $("pager").innerHTML = pages > 1 ? btn : "";
-  $("list").tBodies[0].innerHTML = rows.slice().reverse().slice((page - 1) * PER_PAGE, page * PER_PAGE).map(r => {
+  const bb = $("fChan").value === "bbvalues";
+  $("list").tHead.rows[0].innerHTML = sortHead("list", [["Fillimi", "l"], ["", "l", "Sporti", 1], ["Liga", "l hm", "", 1], ["Ndeshja", "l", "", 1], ["Basti", "l", "", 1],
+    ["Kuota"], bb ? ["Mbi tregun", "hm", "Sa % më e lartë ishte kuota e sinjalit se Betfair-i (ose 1xbet kur Betfair-i s'e kishte)"] : ["Rënia", "hm"], ["1xbet", "hm"],
+    ["Njoftimi erdhi", "hm", "Sa kohë para fillimit të ndeshjes erdhi njoftimi"], ["Rezultati"], ["Përfundimi", "l"], ["Fitimi"]]);
+  const RANK = {"won": 5, "half won": 4, "push": 3, "void": 3, "half lost": 2, "lost": 1};
+  const list = applySort("list", rows.slice().reverse(), [r => new Date(r.start_utc).getTime(), r => SPORT[r.sport] || r.sport, r => r.league || null, r => r.home + " " + r.away, r => betLabel(r),
+    r => r.price, r => r.drop_pct, r => r.ref_price || null, r => r.mins_to_start, r => r.score_home != null ? r.score_home + r.score_away : null,
+    r => r.status === "settled" ? RANK[r.outcome] ?? 0 : null, r => r.status === "settled" ? r[basis] : null]);
+  $("list").tBodies[0].innerHTML = list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(r => {
     const pr = r[basis], sc = r.score_home != null ? `${r.score_home}–${r.score_away}` : "";
     return `<tr class="${PILL[r.outcome] || ""}"><td>${fmtDate(r.start_utc)}</td><td class="l" title="${esc(SPORT[r.sport] || r.sport)}">${ICON[r.sport] || "🏅"}</td><td class="l hm lg">${esc(r.league)}</td><td class="l m">${esc(r.home)} – ${esc(r.away)}</td><td class="l">${esc(betLabel(r))}${r.bookmaker ? ' <span class="muted">· ' + esc(r.bookmaker) + "</span>" : ""}</td>
       <td>${r.price.toFixed(2)}</td><td class="hm">${r.drop_pct == null ? '<span class="muted">—</span>' : (r.channel === "bbvalues" ? pct(r.drop_pct) + ' <span class="muted">' + esc(r.edge_src || "") + "</span>" : r.drop_pct.toFixed(1) + "%")}</td><td class="hm">${r.ref_price ? r.ref_price.toFixed(2) : '<span class="muted">—</span>'}</td>
