@@ -72,7 +72,7 @@ tbody tr:last-child td{border-bottom:none}
 </style></head><body>
 <div class="hero"><div class="in"><div><h1 id="title">📉 Statistika</h1>
 <div class="sub" id="subtitle"></div></div>
-<div class="stamp"><b></b>përditësuar më 13-12-2026 23:28</div></div></div>
+<div class="stamp"><b></b>përditësuar më 13-12-2026 23:31</div></div></div>
 <main>
 
 <div class="filters">
@@ -208,10 +208,10 @@ document.addEventListener("click", e => {
   const th = e.target.closest("th.srt"); if (!th) return;
   const t = th.dataset.t, c = +th.dataset.c, s = SORTS[t], first = th.dataset.a ? 1 : -1;
   if (!s || s.c !== c) SORTS[t] = {c, d: first}; else if (s.d === first) s.d = -first; else delete SORTS[t];
-  if (t === "list") page = 1;
+  if (t === "list") page = 1; else lpage = 1;
   render();
 });
-function groupTable(title, rows, basis, fn){
+function groupTable(title, rows, basis, fn, paged){
   const g = {};
   rows.forEach(r => (g[fn(r)] ||= []).push(r));
   let items = Object.entries(g).map(([k, v]) => [k, agg(v, basis)]).filter(x => x[1].n);
@@ -219,8 +219,16 @@ function groupTable(title, rows, basis, fn){
   items.sort(ordered ? (a, b) => a[0].localeCompare(b[0]) : (a, b) => b[1].n - a[1].n || b[1].p - a[1].p);
   items = applySort(title, items, [x => x[0], x => x[1].n, x => x[1].won, x => x[1].lost, x => x[1].wr, x => x[1].avg, x => x[1].p, x => x[1].roi]);
   const head = sortHead(title, [["Grupi", "", "", 1], ["Baste"], ["Fituar"], ["Humbur"], ["Fitore"], ["Kuota", "hm"], ["Fitimi"], ["ROI"]]);
+  let pager = "";
+  if (paged && items.length) {
+    const pages = Math.max(1, Math.ceil(items.length / LG_PER_PAGE));
+    lpage = Math.min(Math.max(1, lpage), pages);
+    pager = `<div class="pager" id="lpager">${pagerHtml(lpage, pages)}</div>`;
+    title += ` (${items.length})`;
+    items = items.slice((lpage - 1) * LG_PER_PAGE, lpage * LG_PER_PAGE);
+  }
   const body = items.map(([k, a]) => `<tr><td>${esc(k.replace(/^\d · /, ""))}</td><td>${a.n}</td><td class="${a.won ? "pos" : ""}">${a.won}</td><td class="${a.lost ? "neg" : ""}">${a.lost}</td><td><span class="bar"><i style="width:${a.wr.toFixed(0)}%"></i></span>${a.wr.toFixed(0)}%</td><td class="hm">${a.avg.toFixed(2)}</td><td class="${cls(a.p)}">${f2(a.p)}</td><td class="${cls(a.roi)}">${pct(a.roi)}</td></tr>`).join("");
-  return `<div class="card"><h2>${title}</h2>` + (items.length ? `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>` : `<div class="empty">Ende asnjë bast i mbyllur.</div>`) + `</div>`;
+  return `<div class="card"><h2>${title}</h2>` + (items.length ? `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>` + pager : `<div class="empty">Ende asnjë bast i mbyllur.</div>`) + `</div>`;
 }
 function chart(rows, basis){
   const svg = $("chart"), W = svg.clientWidth || 900, H = 260, L = 44, R = 60, T = 12, B = 26;
@@ -253,6 +261,16 @@ function chart(rows, basis){
 }
 const PER_PAGE = 15;      // ndeshje për faqe te lista
 let page = 1;
+const LG_PER_PAGE = 15;   // liga për faqe te tabela "Sipas ligës"
+let lpage = 1;
+// butonat: « 1 … 4 5 6 … 12 »
+function pagerHtml(page, pages){
+  if (pages <= 1) return "";
+  const nums = [...new Set([1, pages, page - 1, page, page + 1])].filter(n => n >= 1 && n <= pages).sort((a, b) => a - b);
+  let btn = `<button data-p="${page - 1}" ${page === 1 ? "disabled" : ""}>‹ Para</button>`;
+  nums.forEach((n, i) => { if (i && n - nums[i - 1] > 1) btn += "<span>…</span>"; btn += `<button data-p="${n}" class="${n === page ? "on" : ""}">${n}</button>`; });
+  return btn + `<button data-p="${page + 1}" ${page === pages ? "disabled" : ""}>Pas ›</button><span>faqja ${page} nga ${pages}</span>`;
+}
 function render(){
   const rows = filtered(), basis = $("fBasis").value, a = agg(rows, basis);
   const notStarted = rows.filter(r => r.status === "pending" && new Date(r.start_utc) > Date.now()).length;
@@ -266,16 +284,11 @@ function render(){
   // liga ka emra të gjatë dhe shumë rreshta -> kartë më vete, në gjithë gjerësinë
   const B = buckets();
   $("groups").innerHTML = Object.entries(B).filter(([t]) => t !== "Sipas ligës").map(([t, fn]) => groupTable(t, rows, basis, fn)).join("");
-  $("leagues").innerHTML = groupTable("Sipas ligës", rows, basis, B["Sipas ligës"]);
+  $("leagues").innerHTML = groupTable("Sipas ligës", rows, basis, B["Sipas ligës"], true);
   $("listTitle").textContent = `Të gjitha ndeshjet (${rows.length})`;
   const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
   page = Math.min(Math.max(1, page), pages);
-  // butonat: « 1 … 4 5 6 … 12 »
-  let nums = [...new Set([1, pages, page - 1, page, page + 1])].filter(n => n >= 1 && n <= pages).sort((a, b) => a - b);
-  let btn = `<button data-p="${page - 1}" ${page === 1 ? "disabled" : ""}>‹ Para</button>`;
-  nums.forEach((n, i) => { if (i && n - nums[i - 1] > 1) btn += "<span>…</span>"; btn += `<button data-p="${n}" class="${n === page ? "on" : ""}">${n}</button>`; });
-  btn += `<button data-p="${page + 1}" ${page === pages ? "disabled" : ""}>Pas ›</button><span>faqja ${page} nga ${pages}</span>`;
-  $("pager").innerHTML = pages > 1 ? btn : "";
+  $("pager").innerHTML = pagerHtml(page, pages);
   const bb = $("fChan").value === "bbvalues";
   $("list").tHead.rows[0].innerHTML = sortHead("list", [["Fillimi", "l"], ["", "l", "Sporti", 1], ["Liga", "l hm", "", 1], ["Ndeshja", "l", "", 1], ["Basti", "l", "", 1],
     ["Kuota"], bb ? ["Mbi tregun", "hm", "Sa % më e lartë ishte kuota e sinjalit se Betfair-i (ose 1xbet kur Betfair-i s'e kishte)"] : ["Rënia", "hm"], ["1xbet", "hm"],
@@ -292,12 +305,13 @@ function render(){
       <td>${sc}</td><td class="l">${pill(r)}</td><td class="${pr != null ? cls(pr) : ""}">${pr != null && r.status === "settled" ? f2(pr) : ""}</td></tr>`;
   }).join("") || `<tr><td colspan="12" class="empty">Ende asnjë njoftim i ruajtur. Rreshtat shtohen vetë sa herë bot-i dërgon një njoftim.</td></tr>`;
 }
-["fSport", "fMarket", "fBook", "fDays", "fBasis"].forEach(id => $(id).onchange = () => { page = 1; render(); });
+["fSport", "fMarket", "fBook", "fDays", "fBasis"].forEach(id => $(id).onchange = () => { page = 1; lpage = 1; render(); });
+$("leagues").onclick = e => { const b = e.target.closest("#lpager button"); if (b && !b.disabled) { lpage = +b.dataset.p; render(); $("leagues").scrollIntoView({block: "start"}); } };
 $("pager").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) { page = +b.dataset.p; render(); $("listTitle").scrollIntoView({block: "start"}); } };
 // kanali mbahet te adresa (#dombett), që linku të hapet direkt te ai kanal
 if (CHAN[location.hash.slice(1)]) $("fChan").value = location.hash.slice(1);
-$("fChan").onchange = () => { history.replaceState(null, "", "#" + $("fChan").value); page = 1; fillOptions(); render(); };
+$("fChan").onchange = () => { history.replaceState(null, "", "#" + $("fChan").value); page = 1; lpage = 1; fillOptions(); render(); };
 fillOptions();
-$("fText").oninput = () => { page = 1; render(); }; addEventListener("resize", render);
+$("fText").oninput = () => { page = 1; lpage = 1; render(); }; addEventListener("resize", render);
 render();
 </script></body></html>
