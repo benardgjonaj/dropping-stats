@@ -35,12 +35,11 @@ li.added .name{color:var(--good);font-weight:600} li.removed .name{color:var(--b
 #status{flex:1;min-width:200px}
 .ok{color:var(--good)} .err{color:var(--bad)}
 ol{margin:6px 0 10px;padding-left:20px} ol li{display:list-item;border:0;padding:2px 0} ol li:hover{background:none}
-#tokenCard[hidden]{display:none}
 </style></head>
 <body>
 <div class="hero"><div class="in">
   <h1>🔎 Search · Bastoret</h1>
-  <p>Bastoret që kontrollon kanali Search. Bot-i e merr listën e re brenda ~1 minute pas ruajtjes. · <a href="./">📉 Statistikat</a></p>
+  <p>Bastoret që kontrollon kanali Search. Kushdo mund të shtojë ose heqë. Ndryshimet aplikohen brenda ~30 sekondash. · <a href="./">📉 Statistikat</a></p>
 </div></div>
 <main>
   <div class="card">
@@ -59,25 +58,10 @@ ol{margin:6px 0 10px;padding-left:20px} ol li{display:list-item;border:0;padding
     <ul id="list"><li class="muted">Duke u ngarkuar…</li></ul>
   </div>
 
-  <div class="card" id="tokenCard" hidden>
-    <h2>🔑 Leja për të ruajtur (GitHub token)</h2>
-    <p class="muted" style="margin:0 0 6px">Duhet vetëm një herë në këtë browser. Token-i ruhet vetëm këtu, në këtë pajisje.</p>
-    <ol>
-      <li>Hap <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a>.</li>
-      <li>Repository access: <b>Only select repositories</b> → <b id="repoName">benardgjonaj/dropping-stats</b>.</li>
-      <li>Permissions → Repository → <b>Contents: Read and write</b>. Pastaj <b>Generate token</b>.</li>
-      <li>Kopjoje dhe ngjite këtu.</li>
-    </ol>
-    <div class="row-add">
-      <input id="tokenInput" type="password" placeholder="github_pat_…" autocomplete="off">
-      <button id="tokenSave" class="primary">Ruaj token-in</button>
-    </div>
-  </div>
 </main>
 
 <div class="bar"><div class="in">
   <span id="status" class="muted"></span>
-  <button id="tokenToggle">🔑 Token</button>
   <button id="undoBtn" disabled>Anulo</button>
   <button id="saveBtn" class="primary" disabled>Ruaj ndryshimet</button>
 </div></div>
@@ -86,7 +70,7 @@ ol{margin:6px 0 10px;padding-left:20px} ol li{display:list-item;border:0;padding
 const REPO = "benardgjonaj/dropping-stats";
 const FILE = "search_books.json";
 const API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
-const TOKEN_KEY = "search_books_token";
+const TOPIC = "sb-fd5bc05287f7a9c4";
 let all = [];          // të gjitha bastoret e odds-api.io
 let saved = [];        // lista e ruajtur: [{name,label}]
 let current = [];      // lista me ndryshimet e paruajtura
@@ -94,7 +78,6 @@ let sha = null;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const token = () => localStorage.getItem(TOKEN_KEY) || "";
 const key = n => n.trim().toLowerCase();
 
 function status(text, cls = "muted") { const s = $("status"); s.className = cls; s.textContent = text; }
@@ -110,10 +93,7 @@ function b64encode(text) {
 }
 
 async function loadList() {
-  const headers = {Accept: "application/vnd.github+json"};
-  if (token()) headers.Authorization = `Bearer ${token()}`;
-  const r = await fetch(API + "?t=" + Date.now(), {headers, cache: "no-store"});
-  if (r.status === 401) { localStorage.removeItem(TOKEN_KEY); throw new Error("token-i s'vlen më; ngjite prapë"); }
+  const r = await fetch(API + "?t=" + Date.now(), {headers: {Accept: "application/vnd.github+json"}, cache: "no-store"});
   if (!r.ok) throw new Error("GitHub HTTP " + r.status);
   const j = await r.json();
   sha = j.sha;
@@ -183,26 +163,19 @@ function addBook() {
 }
 
 async function save() {
-  if (!token()) { $("tokenCard").hidden = false; status("Duhet token-i për të ruajtur (shih poshtë).", "err"); $("tokenInput").focus(); return; }
   if (!current.length) { status("Lista s'mund të jetë bosh.", "err"); return; }
   const {added, removed} = changes();
-  $("saveBtn").disabled = true; status("Duke ruajtur…");
-  const body = JSON.stringify({books: current}, null, 1);
-  const message = "Search: " + [added.length ? "+" + added.map(b => b.name).join(", +") : "",
-                                removed.length ? "−" + removed.map(b => b.name).join(", −") : ""].filter(Boolean).join(" ");
+  $("saveBtn").disabled = true; status("Duke dërguar…");
   try {
-    const r = await fetch(API, {method: "PUT", cache: "no-store",
-      headers: {Accept: "application/vnd.github+json", Authorization: `Bearer ${token()}`},
-      body: JSON.stringify({message, content: b64encode(body + "\n"), sha})});
-    if (r.status === 401 || r.status === 403) throw new Error("token-i s'ka leje (kontrollo depon dhe “Contents: Read and write”)");
-    if (r.status === 409 || r.status === 422) throw new Error("lista u ndryshua diku tjetër; rifresko faqen");
-    if (!r.ok) throw new Error("GitHub HTTP " + r.status);
-    sha = (await r.json()).content.sha;
+    const r = await fetch("https://ntfy.sh/" + TOPIC, {method: "POST",
+      body: JSON.stringify({add: added.map(b => b.name), remove: removed.map(b => b.name)})});
+    if (!r.ok) throw new Error("HTTP " + r.status);
     saved = current.map(b => ({...b}));
     render();
-    status("✔ U ruajt. Bot-i e merr listën e re brenda ~1 minute.", "ok");
+    status("✔ U dërgua. Bot-i e aplikon brenda ~30 sekondash (duhet të jetë i ndezur).", "ok");
+    setTimeout(async () => { try { await loadList(); render(); status("✔ Lista u rifreskua nga bot-i.", "ok"); } catch (e) {} }, 45000);
   } catch (e) {
-    status("Gabim: " + e.message, "err"); $("saveBtn").disabled = false;
+    status("Gabim gjatë dërgimit: " + e.message, "err"); $("saveBtn").disabled = false;
   }
 }
 
@@ -217,19 +190,11 @@ $("list").addEventListener("click", e => {
 });
 $("undoBtn").onclick = () => { current = saved.map(b => ({...b})); render(); status("Ndryshimet u anuluan."); };
 $("saveBtn").onclick = save;
-$("tokenToggle").onclick = () => { $("tokenCard").hidden = !$("tokenCard").hidden;
-  if (!$("tokenCard").hidden) $("tokenCard").scrollIntoView({behavior: "smooth"}); };
-$("tokenSave").onclick = () => {
-  const t = $("tokenInput").value.trim();
-  if (!t) { localStorage.removeItem(TOKEN_KEY); status("Token-i u hoq nga ky browser."); return; }
-  localStorage.setItem(TOKEN_KEY, t); $("tokenInput").value = ""; $("tokenCard").hidden = true;
-  status("✔ Token-i u ruajt në këtë browser.", "ok");
-};
 window.addEventListener("beforeunload", e => { const c = changes(); if (c.added.length + c.removed.length) e.preventDefault(); });
 
 (async () => {
   await loadAll();
-  try { await loadList(); render(); status(token() ? "Gati." : "Mund të shohësh listën. Për ta ndryshuar duhet token-i (🔑 Token).");
+  try { await loadList(); render(); status("Gati.");
   } catch (e) { $("list").innerHTML = `<li class="err">Lista s'u ngarkua: ${esc(e.message)}</li>`; status("", "muted"); }
 })();
 </script>
